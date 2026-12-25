@@ -3,6 +3,7 @@
 // Mỗi túi có 4 ảnh trong thư mục images/, mỗi ảnh 2 cỡ (tỉ lệ 4:5):
 //   <ma>-<goc>.webp      2000 x 2500, dùng khi soi kỹ
 //   <ma>-<goc>-800.webp   800 x 1000, dùng khi xem thường
+//   xoay/<ma>-1.webp ... <ma>-23.webp  1000 x 1250, mỗi ảnh xoay thêm 15 độ, bắt đầu từ góc nghieng
 // Để trống gia thì trang hiện "Nhắn tin để hỏi giá".
 const TUI = [
   { ma: 'vuong',  ten: 'Túi hộp quai đá',     mau: 'Bạc',   gia: '' },
@@ -10,68 +11,114 @@ const TUI = [
   { ma: 'xo',     ten: 'Túi xô quai đá',      mau: 'Đen',   gia: '' },
   { ma: 'clutch', ten: 'Túi chữ nhật dáng dài', mau: 'Vàng', gia: '' },
 ];
-const GOC = [['nghieng', 'Nghiêng'], ['truoc', 'Mặt trước'], ['ben', 'Cạnh bên'], ['can', 'Cận đá']];
+const GOC = [['nghieng', 'Xoay 360°'], ['truoc', 'Mặt trước'], ['ben', 'Cạnh bên'], ['can', 'Cận đá']];
+const SO_KHUNG = 24;
 // =========================
 
 const $ = id => document.getElementById(id);
 const nho = (t, g) => `images/${t.ma}-${g}-800.webp`, to = (t, g) => `images/${t.ma}-${g}.webp`;
-const track = $('track'), soi = $('soi'), ban = $('ban'), anh = $('anh');
-let tui = TUI[0], i = 0;
+const hop = $('hop'), hinh = $('hinh'), xoay = $('xoay'), lup = $('lup'), soi = $('soi'), ban = $('ban'), anh = $('anh');
+const chuot = matchMedia('(hover:hover) and (pointer:fine)').matches;
+let tui = TUI[0], i = 0, khung = 0, khungAnh = [];
 
 const nutGoc = () => GOC.map(([g, ten], k) =>
   `<button data-k="${k}" aria-label="${ten}"><img src="${nho(tui, g)}" alt=""><span>${ten}</span></button>`).join('');
-
-function danhDau() {
-  document.querySelectorAll('.goc button').forEach(b => b.setAttribute('aria-current', +b.dataset.k === i));
-  $('truoc').disabled = i === 0;
-  $('sau').disabled = i === GOC.length - 1;
-}
+const anhNet = () => i === 0 && khung ? `images/xoay/${tui.ma}-${khung}.webp` : to(tui, GOC[i][0]);
 
 function veTui() {
   $('ten').textContent = tui.ten;
   $('mau').textContent = 'Màu ' + tui.mau.toLowerCase();
   $('gia').textContent = tui.gia || 'Nhắn tin để hỏi giá';
-  track.innerHTML = GOC.map(([g, ten], k) =>
-    `<button class="o${g === 'can' ? ' phu' : ''}" data-k="${k}" aria-label="Soi kỹ: ${ten}"><img src="${nho(tui, g)}" srcset="${nho(tui, g)} 800w, ${to(tui, g)} 2000w" sizes="(max-width:760px) 100vw, 60vw" alt="${tui.ten} màu ${tui.mau.toLowerCase()}, ${ten.toLowerCase()}"${k ? ' loading="lazy"' : ''}></button>`).join('');
   $('goc').innerHTML = $('goc2').innerHTML = nutGoc();
-  i = 0; track.scrollLeft = 0; danhDau();
+  $('hat').innerHTML = TUI.map(t => `<a href="#${t.ma}" aria-label="${t.ten}, màu ${t.mau.toLowerCase()}" title="${t.ten}" aria-current="${t === tui}" style="background-image:url(${nho(t, 'can')})"></a>`).join('');
+  khungAnh = [];
+  den(0);
 }
 
-function den(k, muot = true) {
+function den(k) {
   i = Math.max(0, Math.min(GOC.length - 1, k));
-  const em = muot && !matchMedia('(prefers-reduced-motion:reduce)').matches;
-  track.scrollTo({ left: i * track.clientWidth, behavior: em ? 'smooth' : 'instant' });
-  danhDau();
+  const [g, ten] = GOC[i];
+  khung = 0; xoay.hidden = true; lup.hidden = true;
+  hinh.sizes = '(max-width:600px) 100vw, 640px';
+  hinh.srcset = `${nho(tui, g)} 800w, ${to(tui, g)} 2000w`;
+  hinh.src = nho(tui, g);
+  hinh.alt = `${tui.ten} màu ${tui.mau.toLowerCase()}, ${i ? ten.toLowerCase() : 'góc nghiêng'}`;
+  hop.classList.toggle('quay', i === 0);
+  hop.classList.toggle('can', g === 'can');
+  $('meo').textContent = i === 0 ? 'Kéo ngang để xoay túi' : chuot ? 'Rê chuột để soi đá' : 'Chạm ảnh để phóng to';
+  document.querySelectorAll('.goc button').forEach(b => b.setAttribute('aria-current', +b.dataset.k === i));
   if (soi.open) napAnh();
 }
 
-// Khung xem chính
-let dung;
-track.addEventListener('scroll', () => {
-  clearTimeout(dung);
-  dung = setTimeout(() => { if (!soi.open) { i = Math.round(track.scrollLeft / track.clientWidth); danhDau(); } }, 90);
+// Xoay 360°: khung 0 là ảnh góc nghiêng, các khung sau vẽ lên canvas để không nháy
+function napKhung() {
+  if (khungAnh.length) return;
+  const t = tui;
+  khungAnh = Array.from({ length: SO_KHUNG }, (_, k) => {
+    const im = new Image();
+    im.onload = () => { if (t === tui && k === khung) veKhung(); };
+    im.src = k ? `images/xoay/${t.ma}-${k}.webp` : nho(t, 'nghieng');
+    return im;
+  });
+}
+function veKhung() {
+  const im = khungAnh[khung];
+  if (i !== 0 || !im || !im.complete || !im.naturalWidth) return;
+  xoay.getContext('2d').drawImage(im, 0, 0, 1000, 1250);
+  xoay.hidden = false;
+}
+function quay(k) {
+  napKhung();
+  khung = ((k % SO_KHUNG) + SO_KHUNG) % SO_KHUNG;
+  veKhung();
+}
+
+// Kính lúp theo chuột
+const LUP = 2.6;
+function soiLup(e) {
+  const r = hop.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  if (!chuot || px < 0 || py < 0 || px > r.width || py > r.height) { lup.hidden = true; return; }
+  const src = `url("${anhNet()}")`;
+  if (lup.dataset.src !== src) { lup.dataset.src = src; lup.style.backgroundImage = src; }
+  lup.style.left = px + 'px'; lup.style.top = py + 'px';
+  lup.style.backgroundSize = `${r.width * LUP}px ${r.height * LUP}px`;
+  lup.style.backgroundPosition = `${100 - px * LUP}px ${100 - py * LUP}px`;
+  lup.hidden = false;
+}
+
+let nam = null;
+hop.addEventListener('pointerenter', () => { if (i === 0) napKhung(); });
+hop.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  nam = { x: e.clientX, k: khung, keo: false };
+  hop.setPointerCapture(e.pointerId);
+  if (i === 0) napKhung();
 });
-addEventListener('resize', () => { track.scrollTo({ left: i * track.clientWidth, behavior: 'instant' }); if (soi.open) dat(1, 0, 0); });
-$('truoc').onclick = () => den(i - 1);
-$('sau').onclick = () => den(i + 1);
-track.addEventListener('keydown', e => {
+hop.addEventListener('pointermove', e => {
+  if (!nam) { if (e.pointerType === 'mouse') soiLup(e); return; }
+  const dx = e.clientX - nam.x;
+  if (Math.abs(dx) > 5) nam.keo = true;
+  if (!nam.keo || i !== 0) return;
+  lup.hidden = true; hop.classList.add('dang');
+  quay(nam.k + Math.round(dx / 14));
+});
+const buong = e => {
+  if (!nam) return;
+  const { keo, x } = nam;
+  nam = null; hop.classList.remove('dang');
+  if (e.type === 'pointercancel') return;
+  if (!keo) { moSoi(); return; }
+  if (i && Math.abs(e.clientX - x) > 50) den(i - Math.sign(e.clientX - x));
+};
+hop.addEventListener('pointerup', buong);
+hop.addEventListener('pointercancel', buong);
+hop.addEventListener('pointerleave', () => { lup.hidden = true; });
+hop.addEventListener('keydown', e => {
   const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-  if (d) { e.preventDefault(); den(i + d); }
+  if (d) { e.preventDefault(); i === 0 ? quay(khung + d) : den(i + d); }
+  else if (e.key === 'Enter') moSoi();
 });
 $('goc').onclick = e => { const b = e.target.closest('button'); if (b) den(+b.dataset.k); };
-
-// Rê chuột trên ảnh để phóng to ngay tại chỗ
-track.addEventListener('pointermove', e => {
-  const o = e.target.closest('.o');
-  if (!o || e.pointerType !== 'mouse') return;
-  const r = o.getBoundingClientRect(), im = o.firstElementChild;
-  im.style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`;
-  im.style.transform = 'scale(2.2)';
-});
-track.addEventListener('pointerout', e => {
-  const o = e.target.closest('.o');
-  if (o && !o.contains(e.relatedTarget)) o.firstElementChild.style.transform = '';
-});
 
 // Soi kỹ toàn màn hình: lăn chuột, chụm hai ngón, chạm đúp, kéo
 const MAX = 6;
@@ -94,28 +141,28 @@ function phong(ns, cx = ban.clientWidth / 2, cy = ban.clientHeight / 2) {
   dat(ns, cx - (cx - x) * ns / s, cy - (cy - y) * ns / s);
 }
 function napAnh() {
-  const [g, ten] = GOC[i], src = to(tui, g);
-  anh.src = nho(tui, g); anh.alt = `${tui.ten}, ${ten.toLowerCase()}`;
+  const src = anhNet();
+  anh.src = khung ? src : nho(tui, GOC[i][0]); anh.alt = hinh.alt;
   const lon = new Image();
-  lon.onload = () => { if (tui && GOC[i][0] === g && to(tui, g) === src) anh.src = src; };
+  lon.onload = () => { if (anhNet() === src) anh.src = src; };
   lon.src = src;
   dat(1, 0, 0);
 }
-function moSoi(k) { i = k; soi.showModal(); danhDau(); napAnh(); }
+function moSoi() { lup.hidden = true; soi.showModal(); napAnh(); }
 
-track.addEventListener('click', e => { const o = e.target.closest('.o'); if (o) moSoi(+o.dataset.k); });
-$('mo').onclick = () => moSoi(i);
+$('mo').onclick = moSoi;
+addEventListener('resize', () => { if (soi.open) dat(1, 0, 0); });
 $('dong').onclick = () => soi.close();
-soi.addEventListener('close', () => { tay.clear(); den(i, false); });
-$('goc2').onclick = e => { const b = e.target.closest('button'); if (b) den(+b.dataset.k, false); };
+soi.addEventListener('close', () => tay.clear());
+$('goc2').onclick = e => { const b = e.target.closest('button'); if (b) den(+b.dataset.k); };
 $('to').onclick = () => phong(s * 1.6);
 $('nho').onclick = () => phong(s / 1.6);
 ban.addEventListener('wheel', e => { e.preventDefault(); phong(s * Math.exp(-e.deltaY * .0022), e.clientX, e.clientY); }, { passive: false });
 soi.addEventListener('keydown', e => {
   if (e.key === '+' || e.key === '=') phong(s * 1.6);
   else if (e.key === '-') phong(s / 1.6);
-  else if (e.key === 'ArrowLeft') den(i - 1, false);
-  else if (e.key === 'ArrowRight') den(i + 1, false);
+  else if (e.key === 'ArrowLeft') den(i - 1);
+  else if (e.key === 'ArrowRight') den(i + 1);
 });
 
 const chup = () => {
@@ -148,11 +195,11 @@ const tha = e => {
   if (keo) {
     // Vuốt ngang khi chưa phóng to: đổi góc
     const dx = e.clientX - dau.cx;
-    if (s === 1 && dau.s === 1 && Math.abs(dx) > 60) den(i - Math.sign(dx), false);
+    if (s === 1 && dau.s === 1 && Math.abs(dx) > 60) den(i - Math.sign(dx));
     return;
   }
-  const luc = performance.now(), chuot = e.pointerType === 'mouse';
-  if (chuot || luc - chamCuoi < 320) { phong(s > 1 ? 1 : 3, e.clientX, e.clientY); chamCuoi = 0; }
+  const luc = performance.now(), laChuot = e.pointerType === 'mouse';
+  if (laChuot || luc - chamCuoi < 320) { phong(s > 1 ? 1 : 3, e.clientX, e.clientY); chamCuoi = 0; }
   else chamCuoi = luc;
 };
 ban.addEventListener('pointerup', tha);

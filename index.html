@@ -3,31 +3,36 @@
 <head>
 <meta charset="utf-8">
 <title>Túi đá Charme</title>
-<meta name="claude:search" content="Trang chủ bản nháp của cửa hàng túi đá pha lê Charme. Người xem chọn túi, xem bốn góc chụp, rê chuột hoặc chạm để phóng to đến từng viên đá, rồi nhắn tin đặt túi. Giao diện tối giản, nền xám rất nhạt, chữ đen, ảnh túi lớn. Còn gọi là trang sản phẩm, gallery ảnh có zoom.">
-<meta name="description" content="Túi đá pha lê Charme. Xem kỹ từng góc, từng viên đá trước khi đặt.">
+<meta name="claude:search" content="Trang chủ bản nháp của cửa hàng túi đá pha lê Charme. Người xem chọn túi, kéo để xoay túi 360 độ, rê kính lúp hoặc phóng to đến từng viên đá, đọc chính sách đổi và bảo hành, rồi nhắn tin đặt túi. Giao diện nữ tính, nền hồng phấn, chữ có chân màu rượu vang. Còn gọi là trang sản phẩm, trình xem ảnh 360.">
+<meta name="description" content="Túi đá pha lê Charme. Xoay túi, soi từng viên đá trước khi đặt.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Quicksand:wght@500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
+  <nav><a href="#tat-ca">Tất cả túi</a><a href="#chinh-sach">Đổi và bảo hành</a></nav>
   <a class="logo" href="#vuong">Charme</a>
-  <nav><a href="#tat-ca">Tất cả túi</a><a href="https://www.facebook.com/tuidaphalecharme">Facebook</a></nav>
+  <a class="fb" href="https://www.facebook.com/tuidaphalecharme">Facebook</a>
 </header>
 
 <main>
   <section class="xem" aria-label="Xem túi">
-    <div class="khung">
-      <div class="track" id="track" tabindex="0" aria-label="Ảnh các góc túi"></div>
-      <button class="nut truoc" id="truoc" aria-label="Góc trước đó"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="nut sau" id="sau" aria-label="Góc tiếp theo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-      <button class="nut mo" id="mo"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>Soi kỹ</button>
-    </div>
-    <div class="tin">
+    <div class="ten">
       <h1 id="ten"></h1>
       <p id="mau"></p>
+      <div class="hat" id="hat" role="group" aria-label="Chọn túi"></div>
+    </div>
+    <div class="khung">
+      <div class="hop" id="hop" tabindex="0" role="group" aria-label="Ảnh túi. Phím mũi tên để xoay, Enter để soi kỹ">
+        <img id="hinh" alt="" draggable="false"><canvas id="xoay" width="1000" height="1250" hidden></canvas>
+        <div class="lup" id="lup" hidden></div>
+      </div>
+      <div class="duoi"><span id="meo"></span><button class="nut" id="mo"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>Soi kỹ</button></div>
+    </div>
+    <div class="mua">
       <div class="goc" id="goc"></div>
       <p class="gia" id="gia"></p>
       <a class="dat" href="https://m.me/tuidaphalecharme">Nhắn tin đặt túi</a>
@@ -38,6 +43,42 @@
   <section class="tatca" id="tat-ca">
     <h2>Tất cả túi</h2>
     <div class="luoi" id="luoi"></div>
+  </section>
+
+  <section class="cs" id="chinh-sach">
+    <h2>Đổi túi và bảo hành</h2>
+    <div class="hai">
+      <div>
+        <p class="so">7 ngày</p>
+        <h3>Đổi chiếc mới</h3>
+        <p>Túi bị lỗi khi làm, hoặc nhận về không giống ảnh và video Charme đã đăng, bạn được đổi chiếc mới trong 7 ngày kể từ hôm nhận.</p>
+        <p>Thích mẫu khác hơn? Bạn chọn mẫu bằng giá hoặc cao hơn rồi bù phần chênh lệch.</p>
+      </div>
+      <div>
+        <p class="so">Trọn đời</p>
+        <h3>Sửa đá và dây miễn phí</h3>
+        <p>Đá rơi, bung hay vỡ, dây đan giãn hoặc đứt khi dùng bình thường: bạn gửi túi về, Charme sửa lại mà không tính phí sửa.</p>
+        <p>Không gồm túi bị va đập mạnh, dính hoá chất hoặc cất giữ sai cách.</p>
+      </div>
+    </div>
+    <div class="ba">
+      <div>
+        <h3>Khi cần đổi hoặc sửa</h3>
+        <ol>
+          <li>Quay video từ lúc mở hộp. Có video, Charme xử lý nhanh hơn nhiều.</li>
+          <li>Nhắn ảnh hoặc video chỗ lỗi qua Facebook của Charme.</li>
+          <li>Charme xem và hẹn bạn cách gửi túi.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Giữ đá sáng lâu</h3>
+        <ul>
+          <li>Xịt nước hoa, keo tóc trước rồi mới cầm túi.</li>
+          <li>Lau bằng khăn mềm, khô sau khi dùng.</li>
+          <li>Đặt túi nằm trong túi vải, đừng treo lâu vì dây sẽ giãn.</li>
+        </ul>
+      </div>
+    </div>
   </section>
 </main>
 
