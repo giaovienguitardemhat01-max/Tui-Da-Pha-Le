@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Túi đá Charme</title>
+<meta name="claude:search" content="Trang chủ bản nháp của cửa hàng túi đá pha lê Charme. Người xem chọn túi, xem bốn góc chụp, rê chuột hoặc chạm để phóng to đến từng viên đá, rồi nhắn tin đặt túi. Giao diện tối giản, nền xám rất nhạt, chữ đen, ảnh túi lớn. Còn gọi là trang sản phẩm, gallery ảnh có zoom.">
+<meta name="description" content="Túi đá pha lê Charme. Xem kỹ từng góc, từng viên đá trước khi đặt.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#vuong">Charme</a>
+  <nav><a href="#tat-ca">Tất cả túi</a><a href="https://www.facebook.com/tuidaphalecharme">Facebook</a></nav>
+</header>
+
+<main>
+  <section class="xem" aria-label="Xem túi">
+    <div class="khung">
+      <div class="track" id="track" tabindex="0" aria-label="Ảnh các góc túi"></div>
+      <button class="nut truoc" id="truoc" aria-label="Góc trước đó"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="nut sau" id="sau" aria-label="Góc tiếp theo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="nut mo" id="mo"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>Soi kỹ</button>
+    </div>
+    <div class="tin">
+      <h1 id="ten"></h1>
+      <p id="mau"></p>
+      <div class="goc" id="goc"></div>
+      <p class="gia" id="gia"></p>
+      <a class="dat" href="https://m.me/tuidaphalecharme">Nhắn tin đặt túi</a>
+      <p class="nhap">Bản nháp: ảnh dựng 3D và tên túi là tạm, chờ ảnh thật.</p>
+    </div>
+  </section>
+
+  <section class="tatca" id="tat-ca">
+    <h2>Tất cả túi</h2>
+    <div class="luoi" id="luoi"></div>
+  </section>
+</main>
+
+<footer>
+  <p class="logo">Charme</p>
+  <p>Đặt túi và hỏi thêm ảnh qua <a href="https://www.facebook.com/tuidaphalecharme">facebook.com/tuidaphalecharme</a></p>
+</footer>
+
+<dialog id="soi" aria-label="Soi kỹ ảnh túi">
+  <div class="ban" id="ban"><img id="anh" alt="" draggable="false"></div>
+  <button class="nut dong" id="dong" aria-label="Đóng"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="thanh">
+    <div class="goc" id="goc2"></div>
+    <div class="phong">
+      <button class="nut" id="nho" aria-label="Thu nhỏ"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <output id="muc">1×</output>
+      <button class="nut" id="to" aria-label="Phóng to"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    </div>
+  </div>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
